@@ -1,0 +1,302 @@
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: "Inter", sans-serif;
+}
+
+body {
+  overflow: hidden;
+}
+
+/* ================= PAGE SYSTEM ================= */
+/* ================= PAGE SYSTEM ================= */
+.page {
+  width: 100vw;
+  height: 100vh;
+  opacity: 0;
+  transition: opacity 0.4s ease-in-out, transform 0.4s ease-in-out;
+  transform: translateY(10px);
+}
+
+.page-hidden {
+  display: none;
+  opacity: 0;
+}
+
+.page-active {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* ================= HOME ================= */
+.gradient-bg {
+  background: linear-gradient(135deg, #647FBC, #91ADC8);
+  color: white;
+}
+
+.glass-nav {
+  height: 64px;
+  padding: 0 24px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  backdrop-filter: blur(10px);
+  background: rgba(255,255,255,0.15);
+}
+
+.brand {
+  display: flex;
+  gap: 10px;
+  font-size: 20px;
+  font-weight: 600;
+}
+
+.btn-primary,
+.btn-secondary {
+  background: white;
+  color: #647FBC;
+  padding: 10px 18px;
+  border-radius: 999px;
+  font-weight: 600;
+  border: none;
+  cursor: pointer;
+}
+
+.hero {
+  height: calc(100vh - 64px);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  padding: 0 20px;
+}
+
+.hero h1 {
+  font-size: 48px;
+  margin-bottom: 20px;
+}
+
+.hero p {
+  max-width: 700px;
+  font-size: 18px;
+  opacity: 0.9;
+  margin-bottom: 30px;
+}
+
+/* ================= MAP ================= */
+.map-header {
+  height: 64px;
+  background: linear-gradient(to right, #647FBC, #91ADC8);
+  color: white;
+  padding: 0 24px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.map-wrapper {
+  position: relative;
+  height: calc(100vh - 64px);
+}
+
+#map {
+  position: absolute;
+  inset: 0;
+}
+
+/* ================= ANIMATIONS ================= */
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fade-in-up {
+  animation: fadeInUp 0.6s ease-out backwards;
+}
+
+/* ================= FLOAT PANELS ================= */
+.layer-control,
+.legend-box {
+  position: absolute;
+  background: white;
+  border-radius: 14px;
+  padding: 16px;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+  z-index: 1000;
+  font-size: 14px;
+}
+
+canvas {
+  width: 100% !important;
+  height: auto !important;
+}
+
+.layer-control {
+  top: 20px;
+  right: 20px;
+  width: 260px;
+}
+
+.legend-box {
+  bottom: 20px;
+  left: 20px;
+  width: 240px;
+}
+
+.layer-control h3,
+.legend-box h3 {
+  font-size: 16px;
+  margin-bottom: 10px;
+}
+
+.layer-control label {
+  display: block;
+  margin-bottom: 8px;
+  cursor: pointer;
+}
+
+.layer-control hr {
+  margin: 12px 0;
+}
+
+.stat {
+  display: flex;
+  justify-content: space-between;
+}
+
+/* ================= LEGEND ================= */
+.legend-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+
+.dot {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+}
+
+.blue { background: #3b82f6; }
+.yellow { background: #facc15; }
+.orange { background: #f97316; }
+.red { background: #dc2626; }
+
+/* ===============================
+   HOME VISUAL MAP EFFECT
+================================ */
+
+.gradient-bg {
+  background: linear-gradient(135deg, #647FBC, #91ADC8);
+  position: relative;
+  overflow: hidden;
+}
+
+/* Glass Nav */
+.glass-nav {
+  backdrop-filter: blur(14px);
+  background: rgba(255, 255, 255, 0.06);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+/* MAP VISUAL LAYER */
+.map-visual {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+}
+
+/* GRID MAP */
+.map-visual .grid {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(255,255,255,0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,0.04) 1px, transparent 1px);
+  background-size: 60px 60px;
+  mask-image: radial-gradient(circle at center, black 40%, transparent 75%);
+}
+
+/* TITIK GENANGAN */
+.map-visual .dot {
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  background: #AED6CF;
+  border-radius: 50%;
+  box-shadow: 0 0 15px rgba(174, 214, 207, 0.6);
+  animation: float 4s ease-in-out infinite;
+  opacity: 0.85;
+}
+
+.d1 { top: 30%; left: 20%; animation-delay: 0s; }
+.d2 { top: 50%; left: 40%; animation-delay: 1s; }
+.d3 { top: 35%; left: 65%; animation-delay: 2s; }
+.d4 { top: 60%; left: 55%; animation-delay: 3s; }
+.d5 { top: 45%; left: 80%; animation-delay: 4s; }
+.d6 { top: 75%; left: 20%; animation-delay: 0s; }
+.d7 { top: 20%; left: 35%; animation-delay: 1s; }
+.d8 { top: 25%; left: 75%; animation-delay: 2s; }
+.d9 { top: 80%; left: 55%; animation-delay: 3s; }
+.d10 { top: 55%; left: 60%; animation-delay: 4s; }
+
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-12px); }
+}
+
+/* HERO */
+.hero {
+  position: relative;
+  z-index: 1;
+  max-width: 900px;
+  margin: auto;
+  text-align: center;
+  padding: 0 24px;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+}
+
+.hero h1 {
+  font-size: clamp(2.5rem, 5vw, 3.5rem);
+  font-weight: 700;
+  color: #e5e7eb;
+  letter-spacing: -0.03em;
+}
+
+.hero p {
+  margin-top: 16px;
+  font-size: 1.1rem;
+  color: #cbd5f5;
+  max-width: 640px;
+  margin-inline: auto;
+}
+
+/* BUTTON */
+.btn-secondary {
+  margin-top: 32px;
+  background: linear-gradient(135deg, #AED6CF, #FAFDD6);
+  color: #647FBC;
+  padding: 14px 28px;
+  border-radius: 999px;
+  font-weight: 600;
+  transition: all 0.3s ease;
+}
+
+.btn-secondary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 30px rgba(174, 214, 207, 0.35);
+}
+

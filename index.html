@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <title>SIG Genangan Air Pekanbaru</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <!-- Fonts & Icons -->
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"
+    />
+
+    <!-- Leaflet -->
+    <link
+      rel="stylesheet"
+      href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    />
+
+    <!-- Tailwind -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="style.css" />
+  </head>
+
+  <body>
+    <!-- ================= HOME PAGE ================= -->
+    <div id="homePage" class="page page-active gradient-bg">
+      <header class="map-header z-10">
+        <div class="header-left flex gap-5">
+          <i class="fas fa-water text-xl"></i>
+          <span class="font-bold text-xl">Sistem Informasi Genangan Air Pekanbaru</span>
+        </div>
+      </header>
+
+
+      <div class="map-visual z-0 pointer-events-none">
+        <div class="grid"></div>
+
+        <!-- Titik Genangan -->
+        <span class="dot d1"></span>
+        <span class="dot d2"></span>
+        <span class="dot d3"></span>
+        <span class="dot d4"></span>
+        <span class="dot d5"></span>
+        <span class="dot d6"></span>
+        <span class="dot d7"></span>
+        <span class="dot d8"></span>
+        <span class="dot d9"></span>
+        <span class="dot d10"></span>
+      </div>
+
+      <section class="hero">
+        <h1 class="hero-animate">Sistem Informasi Geografis<br />Genangan Air Pekanbaru</h1>
+        <p class="hero-animate">
+          Visualisasi titik genangan air berbasis peta interaktif untuk
+          mendukung mitigasi banjir dan perencanaan kota.
+        </p>
+        <!-- HOME DATA VISUAL -->
+        <div class="home-stats hero-stats hero-animate">
+          <div class="stat-card">
+            <span>Total Titik</span>
+            <b id="homeTotal">0</b>
+          </div>
+          <div class="stat-card">
+            <span>Rata-rata Kedalaman</span>
+            <b id="homeAvg">0 cm</b>
+          </div>
+          <div class="stat-card">
+            <span>Kecamatan</span>
+            <b id="homeKecamatan">0</b>
+          </div>
+        </div>
+
+        <!-- MINI DOT VISUAL -->
+        <div id="homeDots" class="home-dots"></div>
+
+        <div class="hero-btn-container hero-animate flex gap-3 justify-center">
+          <button onclick="showMap()" class="btn-secondary">
+            <i class="fas fa-play-circle"></i> Mulai Eksplorasi
+          </button>
+          <button onclick="showVisualization()" class="btn-secondary" style="background: white; color: #647FBC; border: 2px solid white;">
+            <i class="fas fa-chart-pie"></i> Visualisasi Data
+          </button>
+        </div>
+        
+      </section>
+      
+      <!-- HOME CHART -->
+      <div class="home-chart-wrapper">
+        <div class="chart-card">
+          <h3>Distribusi Kedalaman Genangan</h3>
+          <canvas id="depthChart"></canvas>
+        </div>
+
+        <div class="chart-card">
+          <h3>Persebaran Kecamatan</h3>
+          <canvas id="kecamatanChart"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================= MAP PAGE ================= -->
+    <div id="mapPage" class="page page-hidden">
+      <!-- HEADER -->
+      <header class="map-header z-10">
+        <div div class="header-left flex gap-5">
+          <i class="fas fa-water text-xl"></i>
+          <span class="font-bold text-xl">Peta Sebaran Genangan Air Pekanbaru</span>
+        </div>
+        <div class="flex gap-5">
+          <button onclick="showVisualization()" class="btn-header">
+            <i class="fas fa-chart-bar"></i> Visualisasi
+          </button>
+          <button onclick="showHome()" class="btn-header">
+            <i class="fas fa-home"></i> Beranda
+          </button>
+        </div>
+      </header>
+
+      <!-- MAP WRAPPER -->
+      <div class="map-wrapper">
+        <!-- MAP -->
+        <div id="map"></div>
+
+        <!-- LAYER CONTROL -->
+        <div class="layer-control">
+          <h3><i class="fas fa-layer-group"></i> Kontrol Layer</h3>
+
+          <label class="mb-3">
+            <input type="checkbox" checked onclick="toggleLayer('flood')" />
+            Data Genangan Air
+          </label>
+
+          <label class="mb-3">
+            <input type="checkbox" onclick="toggleLayer('kecamatan')" />
+            Batas Kecamatan
+          </label>
+
+          <label class="mb-3">
+            <input type="checkbox" onclick="toggleLayer('waterway')" />
+            Saluran Air
+          </label>
+
+          <h4 class="my-3 mt-3">Peta Dasar:</h4>
+          <div class="ml-4 mb-3">
+            <label class="block mb-1.5">
+              <input type="radio" name="baseMap" value="osm" checked onchange="changeBaseMap('osm')" />
+              OpenStreetMap
+            </label>
+            <label class="block">
+              <input type="radio" name="baseMap" value="satellite" onchange="changeBaseMap('satellite')" />
+              Peta Satelit
+            </label>
+          </div>
+
+          <hr />
+
+          <h4 class="my-3 mt-3">Filter Titik Genangan:</h4>
+          <div class="text-xs mb-3">
+            <label class="block mb-2">
+              Kecamatan:
+              <select id="filterFloodKecamatan" class="w-full mt-1 px-2 py-1.5 rounded-md border border-slate-300" onchange="applyFloodFilters()">
+                <option value="">Semua</option>
+              </select>
+            </label>
+
+            <label class="block mb-2">
+              Kedalaman:
+              <select id="filterFloodKedalaman" class="w-full mt-1 px-2 py-1.5 rounded-md border border-slate-300" onchange="applyFloodFilters()">
+                <option value="">Semua</option>
+                <option value="1-3">1-3 cm</option>
+                <option value="4-6">4-6 cm</option>
+                <option value="7-9">7-9 cm</option>
+                <option value="10+">≥10 cm</option>
+              </select>
+            </label>
+
+            <label class="block mb-2">
+              Drainase:
+              <select id="filterFloodDrainase" class="w-full mt-1 px-2 py-1.5 rounded-md border border-slate-300" onchange="applyFloodFilters()">
+                <option value="">Semua</option>
+              </select>
+            </label>
+
+            <label class="block">
+              Kemiringan Lahan:
+              <select id="filterFloodKemiringan" class="w-full mt-1 px-2 py-1.5 rounded-md border border-slate-300" onchange="applyFloodFilters()">
+                <option value="">Semua</option>
+              </select>
+            </label>
+          </div>
+
+          <hr />
+
+          <h4>Statistik</h4>
+          <div class="stat">
+            <span>Total Titik</span>
+            <b id="totalPoints">0</b>
+          </div>
+          <div class="stat">
+            <span>Rata-rata Kedalaman</span>
+            <b id="avgDepth">0 cm</b>
+          </div>
+        </div>
+
+        <!-- LEGEND -->
+        <div class="legend-box">
+          <h3><i class="fas fa-info-circle"></i> Legenda</h3>
+
+          <div class="legend-item">
+            <span class="dot blue"></span> Rendah (1–3 cm)
+          </div>
+          <div class="legend-item">
+            <span class="dot yellow"></span> Sedang (4–6 cm)
+          </div>
+          <div class="legend-item">
+            <span class="dot orange"></span> Tinggi (7–9 cm)
+          </div>
+          <div class="legend-item">
+            <span class="dot red"></span> Sangat Tinggi (≥10 cm)
+          </div>
+        </div>
+        
+
+
+      </div>
+    </div>
+
+    <!-- ================= VISUALIZATION PAGE ================= -->
+    <div id="visualizationPage" class="page page-hidden bg-slate-50 overflow-y-auto">
+      <header class="map-header sticky top-0 z-20 shadow-md">
+        <div class="header-left flex gap-5">
+          <i class="fas fa-chart-pie text-xl"></i>
+          <span class="font-bold text-xl">Dashboard Analisis Genangan</span>
+        </div>
+        <div class="flex gap-3">
+          <button onclick="showMap()" class="btn-header">
+            <i class="fas fa-map"></i> Peta
+          </button>
+          <button onclick="showHome()" class="btn-header">
+            <i class="fas fa-home"></i> Beranda
+          </button>
+        </div>
+      </header>
+
+      <main class="max-w-7xl mx-auto p-6">
+        <!-- FILTERS -->
+        <div class="bg-white p-5 rounded-xl shadow-sm mb-8 animate-fade-in-up" style="animation-duration: 0.4s;">
+          <h2 class="text-lg font-bold text-slate-700 mb-4 flex items-center gap-2">
+            <i class="fas fa-filter text-sky-600"></i> Filter Data
+          </h2>
+          <div class="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-5 gap-4">
+            <label class="block">
+              <span class="text-xs font-semibold text-slate-500 uppercase">Kecamatan</span>
+              <select id="filterKecamatan" class="w-full mt-1 px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg text-sm focus:outline-none focus:border-sky-500 transition-colors">
+                <option value="">Semua</option>
+              </select>
+            </label>
+
+
+
+            <label class="block">
+              <span class="text-xs font-semibold text-slate-500 uppercase">Jenis Permukaan</span>
+              <select id="filterPermukaan" class="w-full mt-1 px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg text-sm focus:outline-none focus:border-sky-500 transition-colors">
+                <option value="">Semua</option>
+              </select>
+            </label>
+
+            <label class="block">
+              <span class="text-xs font-semibold text-slate-500 uppercase">Kedalaman</span>
+              <select id="filterKedalaman" class="w-full mt-1 px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg text-sm focus:outline-none focus:border-sky-500 transition-colors">
+                <option value="">Semua</option>
+              </select>
+            </label>
+
+            <label class="block">
+              <span class="text-xs font-semibold text-slate-500 uppercase">Drainase</span>
+              <select id="filterDrainase" class="w-full mt-1 px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg text-sm focus:outline-none focus:border-sky-500 transition-colors">
+                <option value="">Semua</option>
+              </select>
+            </label>
+
+            <label class="block">
+              <span class="text-xs font-semibold text-slate-500 uppercase">Kemiringan</span>
+              <select id="filterKemiringan" class="w-full mt-1 px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg text-sm focus:outline-none focus:border-sky-500 transition-colors">
+                <option value="">Semua</option>
+              </select>
+            </label>
+          </div>
+        </div>
+
+        <!-- CHARTS GRID -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          
+          <!-- Chart Card 1 -->
+          <div class="bg-white p-5 rounded-xl shadow-sm animate-fade-in-up" style="animation-delay: 0.1s;">
+            <h3 class="font-bold text-slate-700 mb-4 border-b pb-2">Distribusi Kedalaman</h3>
+            <canvas id="interactiveDepthChart" height="200"></canvas>
+          </div>
+
+          <!-- Chart Card 2 -->
+          <div class="bg-white p-5 rounded-xl shadow-sm animate-fade-in-up" style="animation-delay: 0.2s;">
+            <h3 class="font-bold text-slate-700 mb-4 border-b pb-2">Persebaran Kecamatan</h3>
+            <canvas id="interactiveKecamatanChart" height="200"></canvas>
+          </div>
+
+          <!-- Chart Card 3 -->
+          <div class="bg-white p-5 rounded-xl shadow-sm animate-fade-in-up" style="animation-delay: 0.3s;">
+            <h3 class="font-bold text-slate-700 mb-4 border-b pb-2">Pengaruh Drainase terhadap Kedalaman Genangan</h3>
+            <canvas id="interactiveDrainageDepthChart" height="200"></canvas>
+          </div>
+
+          <!-- Chart Card 4 -->
+          <div class="bg-white p-5 rounded-xl shadow-sm animate-fade-in-up" style="animation-delay: 0.4s;">
+            <h3 class="font-bold text-slate-700 mb-4 border-b pb-2">Jenis Permukaan</h3>
+            <canvas id="interactivePermukaanChart" height="200"></canvas>
+          </div>
+
+          <!-- Chart Card 5 -->
+          <div class="bg-white p-5 rounded-xl shadow-sm animate-fade-in-up" style="animation-delay: 0.5s;">
+            <h3 class="font-bold text-slate-700 mb-4 border-b pb-2">Kondisi Drainase</h3>
+            <canvas id="interactiveDrainaseChart" height="200"></canvas>
+          </div>
+
+          <!-- Chart Card 6 -->
+          <div class="bg-white p-5 rounded-xl shadow-sm animate-fade-in-up" style="animation-delay: 0.6s;">
+            <h3 class="font-bold text-slate-700 mb-4 border-b pb-2">Rata-rata Kedalaman</h3>
+            <canvas id="interactiveAvgDepthChart" height="200"></canvas>
+          </div>
+
+        </div>
+      </main>
+    </div>
+
+
+
+    <!-- JS -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src='https://api.mapbox.com/mapbox.js/plugins/leaflet-omnivore/v0.3.1/leaflet-omnivore.min.js'></script>
+    <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script defer src="script.js"></script>
+  </body>
+</html>
